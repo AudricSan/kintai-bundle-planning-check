@@ -1,6 +1,6 @@
 {
     "name": "kintai/bundle-planning-check",
-    "description": "Bundle officiel Kintai : confirmation du planning de demain par le gérant, rappel et escalade au responsable.",,
+    "description": "Bundle officiel Kintai : confirmation du planning de demain par le gérant, rappel et escalade au responsable.",
     "type": "library",
     "license": "MIT",
     "require": {
