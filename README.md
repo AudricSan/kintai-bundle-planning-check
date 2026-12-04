@@ -65,3 +65,11 @@ KINTAI_APP_PATH=../kintai-app ../kintai-app/vendor/bin/phpunit
 ../kintai-app/vendor/bin/pint --test --config ../kintai-app/pint.json .
 ```
 Les tests s'appuient sur l'autoload de `kintai-app` (`KINTAI_APP_PATH`, ou `../Kintai-app` à côté du dépôt).
+
+## Analyse statique
+
+PHPStan (niveau 6, sans baseline) se lance avec le binaire de l'application hôte, depuis la racine du bundle :
+
+```bash
+KINTAI_APP_PATH=/chemin/vers/kintai-app ../kintai-app/vendor/bin/phpstan analyse -c phpstan.neon --no-progress --memory-limit=1G
+```
