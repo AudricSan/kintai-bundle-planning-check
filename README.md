@@ -2,7 +2,7 @@
 
 Bundle officiel **validation du planning de demain** de Kintai (slug `planning-check`) : avant midi (heure locale du magasin),
 le gérant confirme que les shifts du lendemain sont corrects ; le responsable reçoit la confirmation avec une page
-d'impression A4 du planning ; sans confirmation à midi, il est prévenu (escalade). Contrat `kintai` 1, révision 6.
+d'impression A4 du planning ; sans confirmation à midi, il est prévenu (escalade). Contrat `kintai` 1, révision 7.
 
 ## Fonctionnement
 
@@ -40,9 +40,11 @@ gérant doit aussi détenir `view` pour voir la page ; un administrateur de rég
 
 Pas d'`App\`. Lecture par requêtes de `users` (`nom`, `actif`), `stores` (`nom`, `fuseau`, `actif`, `deleted_at`), `store_user`,
 `shifts` (`store_id`, `user_id`, `shift_type_id`, `debut_utc`, `fin_utc`, `date_locale`, `pause_minutes`, `deleted_at`),
-`shift_types` (`nom`), `role_assignments` et `role_permissions` : un changement de ce schéma est à répercuter dans `Planning`,
-`Destinataires` (liste des gérants et responsables, absente du contrat) et `Controle`. Les droits par magasin viennent du service
-`DroitsMagasin` du contrat (révision 6) : périmètre nul = rôle global. Notifications : types `planning-check:rappel`, `:confirme`, `:escalade` (préférences de chaque
+`shift_types` (`nom`) : un changement de ce schéma est à répercuter dans `Planning`, `Destinataires` et `Controle`. Les droits par
+magasin viennent du service `DroitsMagasin` du contrat (révision 6) : périmètre nul = rôle global. Les destinataires viennent de
+`DetenteursMagasin` (révision 7) : responsables = détenteurs de la clé sur le magasin (rôle du magasin ou global) ; gérants = ces
+détenteurs qui sont aussi membres actifs du magasin (`store_user`). Écart assumé : un propriétaire à rôle global, membre actif du
+magasin, reçoit donc les rappels (avant : seuls les rôles limités au magasin). Notifications : types `planning-check:rappel`, `:confirme`, `:escalade` (préférences de chaque
 utilisateur). Les titres sont des clés de langue rendues par le noyau.
 
 ## Non porté (par rapport à l'ancien bundle)
