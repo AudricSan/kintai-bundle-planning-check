@@ -26,7 +26,7 @@ final class BundleTest extends BaseTestCase
         $this->assertSame('officiel', $manifest->confiance);
         $this->assertSame('0.1.0', $manifest->version);
         $this->assertSame(1, $manifest->contrat);
-        $this->assertSame(4, $manifest->contratRevision, 'types de notification : révision 4');
+        $this->assertSame(6, $manifest->contratRevision, 'droits par magasin : révision 6');
         $this->assertSame(PlanningCheckBundle::class, $manifest->classe);
         $this->assertNull($manifest->compatibleAvec('0.0.1'));
     }

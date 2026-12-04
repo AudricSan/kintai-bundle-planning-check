@@ -2,7 +2,7 @@
 
 Bundle officiel **validation du planning de demain** de Kintai (slug `planning-check`) : avant midi (heure locale du magasin),
 le gérant confirme que les shifts du lendemain sont corrects ; le responsable reçoit la confirmation avec une page
-d'impression A4 du planning ; sans confirmation à midi, il est prévenu (escalade). Contrat `kintai` 1, révision 4.
+d'impression A4 du planning ; sans confirmation à midi, il est prévenu (escalade). Contrat `kintai` 1, révision 6.
 
 ## Fonctionnement
 
@@ -41,7 +41,8 @@ gérant doit aussi détenir `view` pour voir la page ; un administrateur de rég
 Pas d'`App\`. Lecture par requêtes de `users` (`nom`, `actif`), `stores` (`nom`, `fuseau`, `actif`, `deleted_at`), `store_user`,
 `shifts` (`store_id`, `user_id`, `shift_type_id`, `debut_utc`, `fin_utc`, `date_locale`, `pause_minutes`, `deleted_at`),
 `shift_types` (`nom`), `role_assignments` et `role_permissions` : un changement de ce schéma est à répercuter dans `Planning`,
-`Droits` et `Controle`. Notifications : types `planning-check:rappel`, `:confirme`, `:escalade` (préférences de chaque
+`Destinataires` (liste des gérants et responsables, absente du contrat) et `Controle`. Les droits par magasin viennent du service
+`DroitsMagasin` du contrat (révision 6) : périmètre nul = rôle global. Notifications : types `planning-check:rappel`, `:confirme`, `:escalade` (préférences de chaque
 utilisateur). Les titres sont des clés de langue rendues par le noyau.
 
 ## Non porté (par rapport à l'ancien bundle)

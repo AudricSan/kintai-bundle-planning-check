@@ -12,9 +12,9 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Kintai\Bundles\PlanningCheck\Acces;
 use Kintai\Bundles\PlanningCheck\Controle;
-use Kintai\Bundles\PlanningCheck\Droits;
 use Kintai\Bundles\PlanningCheck\Planning;
 use Kintai\Bundles\PlanningCheck\Reglages;
+use Kintai\Contract\Droits\DroitsMagasin;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -24,7 +24,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final class PlanningCheckController
 {
-    public function __construct(private readonly Factory $vues) {}
+    public function __construct(private readonly Factory $vues, private readonly DroitsMagasin $droits) {}
 
     public function index(Request $request): Response
     {
@@ -62,8 +62,8 @@ final class PlanningCheckController
             'reglages' => $reglages,
             'validation' => $validation,
             'shifts' => Planning::shifts($magasin['id'], $date, $magasin['fuseau']),
-            'peut_confirmer' => $reglages['actif'] && ! $confirmee && Droits::peut($utilisateur, 'planning_check.confirm', $magasin['id']),
-            'peut_regler' => Droits::peut($utilisateur, 'planning_check.settings', $magasin['id']),
+            'peut_confirmer' => $reglages['actif'] && ! $confirmee && $this->droits->peut($utilisateur, 'planning_check.confirm', $magasin['id']),
+            'peut_regler' => $this->droits->peut($utilisateur, 'planning_check.settings', $magasin['id']),
             'historique' => DB::table('planning_check_validations')->where('store_id', $magasin['id'])->orderByDesc('date_cible')->limit(30)->get(),
         ]);
     }

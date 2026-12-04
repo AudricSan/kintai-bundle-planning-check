@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Translation\FileLoader;
 use Illuminate\Translation\Translator;
 use Illuminate\Validation\Factory as ValidationFactory;
+use Kintai\Contract\Droits\DroitsMagasin;
 use Kintai\Contract\Notifications\Notificateur;
 use Monolog\Handler\TestHandler;
 use Monolog\Logger as MonologLogger;
@@ -25,11 +26,15 @@ use ReflectionProperty;
 /**
  * Mini-conteneur Illuminate : traducteur (langues du bundle) et base SQLite en mémoire avec les migrations du bundle,
  * plus les tables `users`, `stores`, `shifts`, `role_assignments` et `role_permissions` du noyau (colonnes réelles utiles au
- * bundle) : le bundle y lit sans que l'application complète soit chargée.
+ * bundle) et un faux `DroitsMagasin` : le bundle y lit sans que l'application complète soit chargée. Les tables de rôles ne
+ * servent plus qu'à `Destinataires` (liste des détenteurs d'une clé, absente du contrat).
  */
 abstract class TestCase extends BaseTestCase
 {
     protected Capsule $capsule;
+
+    /** Faux service de droits du noyau, lié au conteneur (contrat, révision 6). */
+    protected DroitsMagasinFaux $droitsMagasin;
 
     /** Faux notificateur du noyau : garde chaque envoi et peut échouer. */
     protected NotificateurEnregistre $notifications;
@@ -65,6 +70,9 @@ abstract class TestCase extends BaseTestCase
 
         $this->journal = new TestHandler;
         $conteneur->instance('log', new IlluminateLogger(new MonologLogger('test', [$this->journal])));
+
+        $this->droitsMagasin = new DroitsMagasinFaux;
+        $conteneur->instance(DroitsMagasin::class, $this->droitsMagasin);
 
         $this->notifications = new NotificateurEnregistre;
         $conteneur->instance(Notificateur::class, $this->notifications);
@@ -171,12 +179,15 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
-     * Donne des permissions à un utilisateur par un rôle sur mesure : global (`$magasinId` nul) ou propre à un magasin.
+     * Donne des permissions à un utilisateur : global (`$magasinId` nul) ou propre à un magasin. Alimente le faux
+     * `DroitsMagasin` et, pour `Destinataires`, un rôle sur mesure dans les tables de rôles du noyau.
      *
      * @param  list<string>  $cles
      */
     protected function droits(int $userId, array $cles, ?int $magasinId = null): void
     {
+        $this->droitsMagasin->accorder($userId, $cles, $magasinId);
+
         $roleId = (int) DB::table('role_permissions')->max('role_id') + 1;
 
         foreach ($cles as $cle) {

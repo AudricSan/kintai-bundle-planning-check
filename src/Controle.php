@@ -127,7 +127,7 @@ final class Controle
         $validation = self::trouver((int) $validation['id']);
 
         try {
-            $destinataires = array_values(array_diff(Droits::responsables('planning_check.receive', $magasinId), [$utilisateurId]));
+            $destinataires = array_values(array_diff(Destinataires::responsables('planning_check.receive', $magasinId), [$utilisateurId]));
             self::notifier($destinataires, self::TYPE_CONFIRME, $validation['en_retard'] ? 'planning_check.notif_confirme_retard' : 'planning_check.notif_confirme', $magasin['nom'], $date, '/extensions/planning-check/validations/'.$validation['id'].'/impression');
         } catch (Throwable $e) {
             // La confirmation est faite : un échec de notification ne l'annule pas.
@@ -184,7 +184,7 @@ final class Controle
         }
 
         try {
-            self::notifier(Droits::gerants('planning_check.confirm', $magasinId), self::TYPE_RAPPEL, 'planning_check.notif_rappel', $nom, $date, $chemin);
+            self::notifier(Destinataires::gerants('planning_check.confirm', $magasinId), self::TYPE_RAPPEL, 'planning_check.notif_rappel', $nom, $date, $chemin);
         } catch (Throwable $e) {
             DB::table('planning_check_validations')->where('id', $validation['id'])->update(['rappel_le' => null]);
 
@@ -210,7 +210,7 @@ final class Controle
         }
 
         try {
-            self::notifier(Droits::responsables('planning_check.receive', $magasinId), self::TYPE_ESCALADE, 'planning_check.notif_escalade', $nom, $date, $chemin);
+            self::notifier(Destinataires::responsables('planning_check.receive', $magasinId), self::TYPE_ESCALADE, 'planning_check.notif_escalade', $nom, $date, $chemin);
         } catch (Throwable $e) {
             DB::table('planning_check_validations')->where('id', $validation['id'])->update(['statut' => self::EN_ATTENTE, 'escalade_le' => null]);
 

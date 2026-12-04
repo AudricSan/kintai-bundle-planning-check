@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kintai\Bundles\PlanningCheck;
 
 use Illuminate\Support\Facades\DB;
+use Kintai\Contract\Droits\DroitsMagasin;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -24,9 +25,12 @@ final class Acces
     {
         $requete = DB::table('stores')->whereNull('deleted_at')->orderBy('nom')->orderBy('id');
 
-        if (! Droits::global($utilisateurId, 'planning_check.view') && ! Droits::global($utilisateurId, 'planning_check.confirm')) {
-            $ids = array_merge(Droits::magasins($utilisateurId, 'planning_check.view'), Droits::magasins($utilisateurId, 'planning_check.confirm'));
-            $requete->whereIn('id', $ids);
+        $lecture = self::droits()->magasinsPour($utilisateurId, 'planning_check.view');
+        $confirmation = self::droits()->magasinsPour($utilisateurId, 'planning_check.confirm');
+
+        // Périmètre nul = rôle global : tous les magasins ; sinon l'union des magasins de lecture et de confirmation.
+        if ($lecture !== null && $confirmation !== null) {
+            $requete->whereIn('id', array_merge($lecture, $confirmation));
         }
 
         $magasins = [];
@@ -50,10 +54,16 @@ final class Acces
     {
         $magasin = self::magasinsLisibles($utilisateurId)[$magasinId] ?? throw new NotFoundHttpException(__('planning_check.error_not_found'));
 
-        if ($droit !== 'view' && ! Droits::peut($utilisateurId, 'planning_check.'.$droit, $magasinId)) {
+        if ($droit !== 'view' && ! self::droits()->peut($utilisateurId, 'planning_check.'.$droit, $magasinId)) {
             throw new AccessDeniedHttpException(__('planning_check.error_forbidden'));
         }
 
         return $magasin;
+    }
+
+    /** Droits par magasin calculés par le noyau (contrat, révision 6). */
+    private static function droits(): DroitsMagasin
+    {
+        return app(DroitsMagasin::class);
     }
 }
