@@ -1,0 +1,14 @@
+{
+    "slug": "planning-check",
+    "nom": "Validation du planning de demain",
+    "version": "0.1.0",
+    "noyau_min": "0.0.1",
+    "auteur": "Kintai",
+    "confiance": "officiel",
+    "classe": "Kintai\\Bundles\\PlanningCheck\\PlanningCheckBundle",
+    "autoload": {
+        "Kintai\\Bundles\\PlanningCheck\\": "src/"
+    },
+    "contrat": 1,
+    "contrat_revision": 4
+}
